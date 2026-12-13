@@ -19,14 +19,14 @@ public class ThriftMovieCollectionClient implements MovieCollectionClient {
     }
 
     @Override
-    public Optional<MovieDto> findMovieByTitle(String title) {
+    public Optional<ViewedMovieDto> findMovieByTitle(String title) {
         THttpClient transport = null;
         try {
             transport = new THttpClient(serviceUrl);
             transport.open();
             TProtocol protocol = new TJSONProtocol(transport);
             MovieService.Client client = new MovieService.Client(protocol);
-            return Optional.of(client.findMovieByTitle(title));
+            return Optional.of(toViewedMovieDto(client.findMovieByTitle(title)));
         } catch (ServiceMovieNotFoundException e) {
             return Optional.empty();
         } catch (TException e) {
@@ -36,5 +36,10 @@ public class ThriftMovieCollectionClient implements MovieCollectionClient {
                 transport.close();
             }
         }
+    }
+
+    // conversion du DTO thrift
+    private ViewedMovieDto toViewedMovieDto(MovieDto movie) {
+        return new ViewedMovieDto(movie.getTitle(), movie.getYear(), movie.getVisualisationDate(), movie.getPoints());
     }
 }

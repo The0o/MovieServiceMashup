@@ -1,8 +1,8 @@
 package fr.univangers.virtual.service;
 
-import fr.univangers.movieservice.thrift.MovieDto;
 import fr.univangers.virtual.client.MovieCollectionClient;
 import fr.univangers.virtual.client.MovieCollectionClientFactory;
+import fr.univangers.virtual.client.ViewedMovieDto;
 import fr.univangers.virtual.dto.VirtualServiceMovieDTO;
 import fr.univangers.virtual.exception.MovieInformationNotFoundException;
 import fr.univangers.virtual.exception.MovieTitleRequiredException;
@@ -34,13 +34,13 @@ public class VirtualMovieInformationServiceImpl implements VirtualMovieInformati
 
         MovieInfoDto movieInfo = findOnTmdb(title);
 
-        Optional<MovieDto> viewed = movieCollectionClient.findMovieByTitle(movieInfo.getTitle());
+        Optional<ViewedMovieDto> viewed = movieCollectionClient.findMovieByTitle(movieInfo.getTitle());
 
         VirtualServiceMovieDTO result = new VirtualServiceMovieDTO(movieInfo);
         viewed.ifPresent(movie -> {
             result.setSeen(true);
             result.setVisualisationDate(movie.getVisualisationDate());
-            result.setPoints((int) movie.getPoints());
+            result.setPoints(movie.getPoints());
         });
         return result;
     }
