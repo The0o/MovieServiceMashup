@@ -1,3 +1,6 @@
+import fr.univangers.mashup.client.exception.MovieInformationNotFoundException;
+import fr.univangers.mashup.client.service.MovieInformationService;
+import fr.univangers.mashup.client.service.RestMovieInformationClient;
 import fr.univangers.movieservice.thrift.MovieDto;
 import fr.univangers.movieservice.thrift.MovieService;
 import org.apache.thrift.TException;
@@ -5,15 +8,12 @@ import org.apache.thrift.protocol.TJSONProtocol;
 import org.apache.thrift.protocol.TProtocol;
 import org.apache.thrift.transport.THttpClient;
 
-import java.net.URI;
-import java.net.URLEncoder;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-import java.nio.charset.StandardCharsets;
 import java.util.Scanner;
 
 public class Main {
+
+    private static final MovieInformationService informationService = new RestMovieInformationClient();
+
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
         while (true) {
@@ -30,10 +30,10 @@ public class Main {
                 System.out.println("Vous voulez trouvez un film. Veuillez indiquer le nom du film.\n");
                 String nomFilm = scanner.next();
                 try {
-                    String url = "http://localhost:8081/api/movies?title=" + URLEncoder.encode(nomFilm, StandardCharsets.UTF_8);
-                    HttpResponse<String> response = HttpClient.newHttpClient().send(HttpRequest.newBuilder(URI.create(url)).GET().build(), HttpResponse.BodyHandlers.ofString());
-                    System.out.println(response.body());
-                } catch (Exception e) {
+                    System.out.println(informationService.findMovieInformation(nomFilm));
+                } catch (MovieInformationNotFoundException e) {
+                    System.out.println("Film introuvable : " + e.getMessage());
+                } catch (RuntimeException e) {
                     System.out.println("Erreur : " + e.getMessage());
                 }
             }
