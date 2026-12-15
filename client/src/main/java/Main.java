@@ -20,15 +20,16 @@ public class Main {
             System.out.print("Que voulez vous faire ?\nPour trouver un film, tapez 1.\nPour ajouter un film, tapez 2.\n");
             while (!scanner.hasNextInt()) {
                 System.out.println("Veuillez entrer un chiffre\n");
-                scanner.next();
+                scanner.nextLine();
             }
             int optionChoisi = scanner.nextInt();
+            scanner.nextLine();
             if (optionChoisi != 1 && optionChoisi != 2) {
                 System.out.println("Chiffre non valide, seul les options 1 et 2 sont valides\n");
             }
             if (optionChoisi == 1) {
                 System.out.println("Vous voulez trouvez un film. Veuillez indiquer le nom du film.\n");
-                String nomFilm = scanner.next();
+                String nomFilm = scanner.nextLine();
                 try {
                     System.out.println(informationService.findMovieInformation(nomFilm));
                 } catch (MovieInformationNotFoundException e) {
@@ -39,13 +40,21 @@ public class Main {
             }
             if (optionChoisi == 2) {
                 System.out.println("Vous voulez ajouter un film\nVeuillez d'abord indiquer le nouveau nom du film\n");
-                String nomFilm = scanner.next();
+                String nomFilm = scanner.nextLine();
                 System.out.println("Maintenant, l'année du film\n");
-                String anneeFilm = scanner.next();
+                String anneeFilm = scanner.nextLine();
+                while (!anneeFilm.matches("\\d{1,4}")) {
+                    System.out.println("Annee invalide, veuillez entrer un nombre (ex : 1999)\n");
+                    anneeFilm = scanner.nextLine();
+                }
                 System.out.println("Maintenant, la date de la visualisation de ce film\n");
-                String dateVisualisationFilm = scanner.next();
+                String dateVisualisationFilm = scanner.nextLine();
                 System.out.println("Ainsi que sa note\n");
-                String noteFilm = scanner.next();
+                String noteFilm = scanner.nextLine();
+                while (!noteFilm.matches("\\d{1,2}")) {
+                    System.out.println("Note invalide, veuillez entrer un nombre (ex : 15)\n");
+                    noteFilm = scanner.nextLine();
+                }
                 try {
                     THttpClient transport = new THttpClient("http://localhost:8080/thrift/MovieService");
                     try {
